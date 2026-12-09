@@ -1,18 +1,25 @@
 # AI Atlas: the interactive AI engineering reference
 
-A free, visual, hands-on reference in the spirit of VisuAlgo, covering:
+A free, visual, hands-on reference in the spirit of VisuAlgo, organised as six milestones with XP, levels, badges and a final 100-question knowledge test.
 
-| Section | Highlights |
+| Milestone | Highlights |
 |---|---|
-| General & System Design | REST, GraphQL, gRPC, JSON-RPC, WebSocket, SSE, webhooks, event-driven, serverless, auth/OAuth, gateways & rate limiting, caching, scaling, CAP, observability, LLM app architecture |
-| Databases & Retrieval Stores | Relational, document, key-value, wide-column, graph, time-series, OLAP/lakehouse, search engines/BM25, vector DBs, ANN (HNSW, IVF, PQ), pgvector hybrid SQL, vectorless stores |
-| Machine Learning | Regression, logistic regression, k-NN, SVM, Naive Bayes, decision trees, random forest, gradient boosting, clustering, PCA, t-SNE/UMAP, metrics, CV, RL, forecasting, recommenders |
-| Deep Learning | MLP playground, backprop, activations, optimizers, CNN, RNN/LSTM, attention, Transformer, VAEs, GANs, diffusion, GNNs, ViT/CLIP, speech, SSMs/Mamba |
-| Large Language Models | Tokenization (BPE), embeddings, decoding, context windows, KV cache, scaling laws, pre-training, SFT, RLHF/DPO/GRPO, reasoning models, LoRA, quantization, MoE, tool use, structured output, serving, evals, guardrails |
-| RAG | Every type: naive, advanced, modular, hybrid (alpha), RRF, reranking, ColBERT, HyDE, multi-query, parent-child, contextual retrieval, RAPTOR, CRAG, Self-RAG, Adaptive, iterative, agentic, GraphRAG, text-to-SQL, multimodal, vectorless, CAG, speculative, memory; evaluation & production |
-| MCP, Agents & Protocols | MCP host/client/server, primitives, transports, classic vs stateless (2026-07-28) message flow, tools, elicitation/MRTR, OAuth, building servers, security; agent patterns, ReAct, planning, multi-agent, memory, context engineering, frameworks, A2A, agent evals |
+| 1. General & System Design | REST, GraphQL, gRPC, JSON-RPC, WebSocket, SSE, webhooks, event-driven, serverless, auth/OAuth, gateways & rate limiting, caching, scaling, CAP, observability, LLM app architecture |
+| 2. Machine Learning | Regression, logistic regression, k-NN, SVM, Naive Bayes, decision trees, random forest, gradient boosting, clustering, PCA, t-SNE/UMAP, metrics, CV, RL, forecasting, recommenders |
+| 3. Deep Learning | MLP playground, backprop, activations, optimizers, CNN, RNN/LSTM, attention, Transformer, GNNs, ViT/CLIP, speech, SSMs/Mamba |
+| 4. Gen AI | VAEs, GANs, diffusion, then LLMs: tokenization, embeddings, decoding, context windows, KV cache, scaling laws, pre-training, SFT, RLHF/DPO/GRPO, reasoning models, LoRA, quantization, MoE, tool use, structured output, serving, evals, guardrails |
+| 5. Databases, Retrieval & RAG | Relational to graph and time-series stores, search engines/BM25, vector DBs, ANN (HNSW, IVF, PQ), pgvector hybrid SQL, then every RAG type: naive, hybrid (alpha), RRF, reranking, ColBERT, HyDE, contextual retrieval, RAPTOR, CRAG, Self-RAG, Adaptive, agentic, GraphRAG, text-to-SQL, multimodal, vectorless, CAG, evaluation |
+| 6. MCP, Agents & Protocols | MCP host/client/server, primitives, transports, classic vs stateless (2026-07-28) message flow, auth, building servers, security; agent patterns, ReAct, planning, multi-agent, memory, context engineering, frameworks, A2A, agent evals |
 
-168 topics, 60+ interactive visualizations, 361 academic references (every topic ends with its key papers, RFCs or specs), zero dependencies, zero build step.
+168 topics, 60+ interactive visualizations, 361 academic references, 100 quiz questions, zero dependencies, zero build step.
+
+## Gamification
+
+* **XP**: +10 for completing a topic (button at the end of each page), +5 for using its visualization, +2 per correct answer on your best attempt of each quiz.
+* **Levels**: Curious Beginner, Apprentice, Practitioner, Engineer, Architect, AI Atlas Master.
+* **Badges**: 20 badges for milestones, checkpoints, hands-on use and the final test.
+* **Checkpoint quiz** per milestone, and a **final test** of all 100 questions. Question order and answer options are reshuffled on every attempt; 70% passes.
+* Progress is stored in the browser (localStorage) only: no accounts, no tracking.
 
 ## Run locally
 
@@ -37,13 +44,15 @@ The site appears at `https://<your-user>.github.io/ai-atlas/` within a minute or
 
 ```
 index.html              shell (top bar, sidebar, main)
-assets/core.js          registry + authoring helpers (v, pc, tbl, code, flow), site owner config
+assets/core.js          registry, milestone order (sections + groups), topic relocations, authoring helpers
 assets/app.js           hash router, sidebar, search, topic rendering, code copy buttons
 assets/style.css        light/dark theme
 assets/viz-*.js         interactive visualizations (sys, ml, dl, llm, rag), vanilla JS + canvas/SVG
 content/0X-*.js         topics per section
 content/sequences.js    step-through protocol/flow scripts (REST, OAuth, MCP, CRAG, …)
 content/references.js   bibliography (R) and topic-to-reference map (T)
+content/quiz.js         100-question bank (option 0 is correct; shuffled at runtime)
+assets/game.js          milestones, XP, levels, badges, checkpoint quizzes and the final test
 ```
 
 ## Add or edit a topic

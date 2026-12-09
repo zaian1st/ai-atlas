@@ -3,7 +3,7 @@ const { v, pc, tbl, code, flow } = ATLAS;
 ATLAS.add('rag', [
 
 /* ====================== Foundations ====================== */
-{ id: 'rag-overview', group: 'Foundations', title: 'RAG: the complete map of every type',
+{ id: 'rag-overview', group: 'RAG Foundations', title: 'RAG: the complete map of every type',
   tags: ['rag', 'retrieval augmented generation', 'taxonomy', 'types of rag', 'overview'],
   summary: 'Why retrieval-augmented generation exists, the three generations of RAG, and a catalogue of every major variant with when to use it.',
   related: ['naive-rag', 'advanced-rag', 'hybrid-search', 'agentic-rag', 'graph-rag', 'vectorless-rag'],
@@ -44,7 +44,7 @@ ${tbl(['Type', 'One-line idea', 'Reach for it when'], [
 <div class="callout good"><b>Pragmatic path</b>Naive → hybrid + reranking + good chunking/parsing (covers most of the gains) → measure with an eval set → only then add corrective, adaptive or agentic loops for the failure cases you actually see.</div>
 `},
 
-{ id: 'naive-rag', group: 'Foundations', title: 'Naive RAG, end to end',
+{ id: 'naive-rag', group: 'RAG Foundations', title: 'Naive RAG, end to end',
   tags: ['naive rag', 'vanilla rag', 'indexing', 'retrieval', 'generation', 'pipeline'],
   summary: 'The baseline pipeline: load → chunk → embed → store, then embed the query → top-k → prompt → answer. Built from scratch in ~40 lines.',
   related: ['chunking', 'embeddings', 'vector-db', 'advanced-rag', 'rag-eval'],
@@ -101,7 +101,7 @@ ${tbl(['Failure', 'Symptom', 'Fix (page)'], [
 ])}
 `},
 
-{ id: 'document-parsing', group: 'Foundations', title: 'Document parsing & ingestion',
+{ id: 'document-parsing', group: 'RAG Foundations', title: 'Document parsing & ingestion',
   tags: ['parsing', 'pdf', 'ocr', 'tables', 'docling', 'unstructured', 'llamaparse', 'ingestion', 'layout'],
   summary: 'Garbage in, garbage out: turning PDFs, slides, scans and HTML into clean, structured text is often the biggest RAG quality lever.',
   related: ['chunking', 'multimodal-rag', 'vision-tasks', 'event-driven'],
@@ -119,7 +119,7 @@ ${tbl(['Content', 'Challenge', 'Approach'], [
 <div class="callout good"><b>Keep structure</b>Convert to Markdown with headings preserved; store each chunk\'s section path ("Policy › Leave › Parental"), page number, document date, version and access-control list as metadata. Structure powers better chunking, citations, filtering and vectorless tree search.</div>
 `},
 
-{ id: 'chunking', group: 'Foundations', title: 'Chunking strategies (interactive)',
+{ id: 'chunking', group: 'RAG Foundations', title: 'Chunking strategies (interactive)',
   tags: ['chunking', 'chunk size', 'overlap', 'recursive', 'semantic chunking', 'sentence', 'late chunking', 'agentic chunking'],
   summary: 'How you cut documents decides what can be found. Play with five strategies, chunk size and overlap on live text.',
   related: ['naive-rag', 'parent-child', 'contextual-retrieval', 'document-parsing'],

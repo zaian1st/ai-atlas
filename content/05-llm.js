@@ -3,7 +3,7 @@ const { v, pc, tbl, code, flow } = ATLAS;
 ATLAS.add('llm', [
 
 /* ====================== Core concepts ====================== */
-{ id: 'llm-overview', group: 'Core Concepts', title: 'What is a Large Language Model?',
+{ id: 'llm-overview', group: 'LLM Core Concepts', title: 'What is a Large Language Model?',
   tags: ['llm', 'gpt', 'claude', 'llama', 'next token prediction', 'open weights', 'foundation model'],
   summary: 'A very large Transformer trained to predict the next token, then shaped by fine-tuning into an assistant that can reason, write code and use tools.',
   related: ['tokenization', 'llm-architecture', 'decoding', 'pretraining', 'rlhf-dpo'],
@@ -28,7 +28,7 @@ ${tbl(['Category', 'Examples', 'Trade-offs'], [
 <div class="callout warn"><b>What LLMs are not</b>They are not databases (knowledge is compressed, frozen at a cutoff and can be wrong), not calculators (use tools), and not deterministic (unless you fix sampling). RAG, tools and evaluation exist to cover these gaps.</div>
 `},
 
-{ id: 'tokenization', group: 'Core Concepts', title: 'Tokenization (BPE, WordPiece, SentencePiece)',
+{ id: 'tokenization', group: 'LLM Core Concepts', title: 'Tokenization (BPE, WordPiece, SentencePiece)',
   tags: ['tokenizer', 'bpe', 'byte pair encoding', 'wordpiece', 'sentencepiece', 'tiktoken', 'vocabulary'],
   summary: 'Text is split into sub-word tokens before the model sees it. Learn BPE merges step by step and see why token counts drive cost.',
   related: ['embeddings', 'llm-architecture', 'context-window'],
@@ -52,7 +52,7 @@ for s in ["Retrieval-augmented generation", "استرجاع المعلومات",
     print(len(ids), [enc.decode([i]) for i in ids])   # see exactly how each string is chopped`)}
 `},
 
-{ id: 'embeddings', group: 'Core Concepts', title: 'Embeddings & embedding models',
+{ id: 'embeddings', group: 'LLM Core Concepts', title: 'Embeddings & embedding models',
   tags: ['embeddings', 'sentence embeddings', 'bi-encoder', 'mteb', 'matryoshka', 'contrastive', 'dense vectors'],
   summary: 'Dense vectors where semantic similarity becomes geometric closeness: the foundation of semantic search, RAG, clustering and classification.',
   related: ['similarity-metrics', 'vector-db', 'naive-rag', 'reranking', 'late-interaction'],
@@ -85,7 +85,7 @@ for s, d in sorted(zip(scores, docs), reverse=True):
 <div class="callout warn"><b>Re-index on model change</b>Vectors from different models (or versions) live in different spaces and are not comparable. Store the model name/version with every vector.</div>
 `},
 
-{ id: 'llm-architecture', group: 'Core Concepts', title: 'Inside a modern decoder-only LLM',
+{ id: 'llm-architecture', group: 'LLM Core Concepts', title: 'Inside a modern decoder-only LLM',
   tags: ['architecture', 'decoder only', 'rope', 'rmsnorm', 'swiglu', 'gqa', 'parameters', 'llama'],
   summary: 'The concrete recipe most open LLMs share today, with the numbers for a typical 8B model.',
   related: ['transformer', 'attention', 'mixture-of-experts', 'kv-cache'],
@@ -105,7 +105,7 @@ ${tbl(['Hyperparameter', 'Value'], [['Layers', '32'], ['Hidden size d_model', '4
 Inference FLOPs ≈ 2 · N_params per generated token   (+ attention over the context)</div>
 `},
 
-{ id: 'decoding', group: 'Core Concepts', title: 'Decoding & sampling: temperature, top-k, top-p',
+{ id: 'decoding', group: 'LLM Core Concepts', title: 'Decoding & sampling: temperature, top-k, top-p',
   tags: ['sampling', 'temperature', 'top-k', 'top-p', 'nucleus', 'min-p', 'greedy', 'beam search', 'logits'],
   summary: 'How the next token is chosen from the model\'s distribution, and how each knob changes creativity, determinism and errors.',
   related: ['llm-overview', 'structured-output', 'hallucination'],
@@ -124,7 +124,7 @@ ${tbl(['Method', 'Rule', 'Effect'], [
 <div class="callout"><b>Practical defaults</b>Extraction, classification, RAG answers: temperature 0 to 0.3. Creative writing, brainstorming: 0.7 to 1.0 with top-p 0.9 to 0.95. Self-consistency voting: higher temperature on purpose to get diverse reasoning paths. Note that some reasoning models fix or ignore these parameters.</div>
 `},
 
-{ id: 'context-window', group: 'Core Concepts', title: 'Context windows & long context',
+{ id: 'context-window', group: 'LLM Core Concepts', title: 'Context windows & long context',
   tags: ['context window', 'long context', 'lost in the middle', 'needle in a haystack', 'rope scaling', 'prompt caching'],
   summary: 'Everything the model can see in one call. Bigger windows enable new patterns, but cost, latency and mid-context recall still matter.',
   related: ['kv-cache', 'cag', 'attention', 'chunking'],
@@ -138,7 +138,7 @@ ${v('contextBudget')}
 <div class="callout good"><b>Prompt caching</b>Providers can cache the processed prefix of a prompt. Put stable content (system, tools, a large document) first and variable content last to get large discounts and faster responses on repeat calls: the basis of <a href="#/t/cag">Cache-Augmented Generation</a>.</div>
 `},
 
-{ id: 'kv-cache', group: 'Core Concepts', title: 'KV cache & GPU memory',
+{ id: 'kv-cache', group: 'LLM Core Concepts', title: 'KV cache & GPU memory',
   tags: ['kv cache', 'gpu memory', 'vram', 'paged attention', 'gqa', 'prefill', 'decode'],
   summary: 'During generation the keys and values of past tokens are cached so each new token costs O(n) instead of recomputing everything. It dominates serving memory.',
   related: ['llm-serving', 'attention', 'quantization', 'context-window'],
@@ -152,7 +152,7 @@ Llama-3-8B, fp16:  2 × 32 × 8 × 128 × 2 = 131,072 B ≈ 128 KB/token → 128
 <ul><li>GQA/MQA/MLA (fewer KV heads or compressed latents).</li><li>KV-cache quantisation (fp8/int8, int4).</li><li><b>PagedAttention</b> (vLLM): store KV in fixed-size blocks like virtual memory → no fragmentation, sharing between sequences.</li><li>Prefix caching: reuse KV of shared prompt prefixes across requests (RadixAttention in SGLang).</li><li>Sliding-window layers, token eviction (H2O, StreamingLLM), lossy.</li></ul>
 `},
 
-{ id: 'scaling-laws', group: 'Core Concepts', title: 'Scaling laws & emergent abilities',
+{ id: 'scaling-laws', group: 'LLM Core Concepts', title: 'Scaling laws & emergent abilities',
   tags: ['scaling laws', 'chinchilla', 'compute optimal', 'emergence', 'test-time compute'],
   summary: 'Loss falls predictably as a power law in parameters, data and compute. Where the compute should go (training or inference) keeps shifting.',
   related: ['pretraining', 'reasoning-models'],
@@ -164,7 +164,7 @@ Chinchilla-optimal (2022): D ≈ 20 × N   → a 70B model wants ≈ 1.4T tokens
 `},
 
 /* ====================== Training ====================== */
-{ id: 'pretraining', group: 'Training & Adaptation', title: 'Pre-training',
+{ id: 'pretraining', group: 'LLM Training & Adaptation', title: 'Pre-training',
   tags: ['pretraining', 'next token prediction', 'data mixture', 'deduplication', 'common crawl', 'curriculum'],
   summary: 'Self-supervised next-token prediction over trillions of tokens. Data quality and mixture matter as much as architecture.',
   related: ['scaling-laws', 'training-at-scale', 'fine-tuning-llm'],
@@ -175,7 +175,7 @@ ${flow(['Sources', 'web crawl, code, books, papers, math, multilingual', 'a'], '
 <ul><li><b>Synthetic data</b> (generated by stronger models, then filtered) is now a large share of high-quality training data, especially for math, code and reasoning.</li><li><b>Annealing</b>: the final phase uses the highest-quality data with a decaying learning rate.</li><li><b>Context extension</b> stage on long documents; <b>multimodal</b> stages add image/audio tokens.</li><li>Contamination checks: make sure benchmark test sets are not in the training data.</li></ul>
 `},
 
-{ id: 'fine-tuning-llm', group: 'Training & Adaptation', title: 'Fine-tuning LLMs (SFT), and when not to',
+{ id: 'fine-tuning-llm', group: 'LLM Training & Adaptation', title: 'Fine-tuning LLMs (SFT), and when not to',
   tags: ['fine-tuning', 'sft', 'instruction tuning', 'chat template', 'rag vs fine-tuning', 'catastrophic forgetting'],
   summary: 'Supervised fine-tuning teaches format, style, behaviour and narrow skills. It is a poor way to add facts, that is RAG\'s job.',
   related: ['peft-lora', 'rlhf-dpo', 'naive-rag', 'prompt-engineering'],
@@ -212,7 +212,7 @@ trainer = SFTTrainer(
 trainer.train()`)}
 `},
 
-{ id: 'rlhf-dpo', group: 'Training & Adaptation', title: 'Alignment: RLHF, DPO, GRPO, Constitutional AI',
+{ id: 'rlhf-dpo', group: 'LLM Training & Adaptation', title: 'Alignment: RLHF, DPO, GRPO, Constitutional AI',
   tags: ['rlhf', 'dpo', 'ppo', 'grpo', 'reward model', 'preference', 'constitutional ai', 'rlaif', 'alignment'],
   summary: 'Turning a capable model into a helpful, honest, harmless one by optimising for human (or AI) preferences.',
   related: ['reasoning-models', 'reinforcement-learning', 'fine-tuning-llm'],
@@ -232,7 +232,7 @@ ${tbl(['Method', 'Idea', 'Pros / cons'], [
 y_w = preferred answer, y_l = rejected answer</div>
 `},
 
-{ id: 'reasoning-models', group: 'Training & Adaptation', title: 'Reasoning models & test-time compute',
+{ id: 'reasoning-models', group: 'LLM Training & Adaptation', title: 'Reasoning models & test-time compute',
   tags: ['reasoning', 'chain of thought', 'extended thinking', 'test-time compute', 'grpo', 'o1', 'deepseek-r1', 'thinking budget'],
   summary: 'Models trained with RL to produce long internal reasoning before answering, trading latency and tokens for accuracy on hard problems.',
   related: ['rlhf-dpo', 'prompting-techniques', 'scaling-laws'],
@@ -245,7 +245,7 @@ ${tbl(['Test-time compute strategy', 'How'], [['Longer chain of thought', 'Singl
 <div class="callout"><b>Practical advice</b>Route by difficulty: small/fast models for routine queries, reasoning effort for the hard tail. When using reasoning models, give the goal and constraints rather than micromanaging each step.</div>
 `},
 
-{ id: 'peft-lora', group: 'Training & Adaptation', title: 'LoRA, QLoRA & parameter-efficient fine-tuning',
+{ id: 'peft-lora', group: 'LLM Training & Adaptation', title: 'LoRA, QLoRA & parameter-efficient fine-tuning',
   tags: ['lora', 'qlora', 'peft', 'adapters', 'rank', 'nf4', 'dora', 'prefix tuning'],
   summary: 'Freeze the base model and learn small low-rank updates. Fine-tune a 7B model on one consumer GPU.',
   related: ['fine-tuning-llm', 'quantization', 'transfer-learning'],
@@ -265,7 +265,7 @@ ${tbl(['Method', 'Trains', 'Notes'], [
 <p><b>Multi-LoRA serving</b> (vLLM, LoRAX, S-LoRA) keeps one base model in GPU memory and applies a different adapter per request, e.g. one per customer or per task.</p>
 `},
 
-{ id: 'quantization', group: 'Training & Adaptation', title: 'Quantization (GPTQ, AWQ, GGUF, FP8, FP4)',
+{ id: 'quantization', group: 'LLM Training & Adaptation', title: 'Quantization (GPTQ, AWQ, GGUF, FP8, FP4)',
   tags: ['quantization', 'gptq', 'awq', 'gguf', 'int4', 'int8', 'fp8', 'nf4', 'mxfp4', 'llama.cpp'],
   summary: 'Store weights (and activations/KV) in fewer bits: 2 to 4× less memory and faster decoding for a small quality cost.',
   related: ['kv-cache', 'peft-lora', 'llm-serving', 'ivf-pq'],
@@ -285,7 +285,7 @@ ${tbl(['Format / method', 'Bits', 'Type', 'Where'], [
 <div class="callout"><b>Rules of thumb</b>8-bit ≈ lossless; good 4-bit ≈ small degradation (most visible on math/code/long reasoning); below 3 bits quality drops sharply. A larger model at 4-bit often beats a smaller model at 16-bit for the same memory. Always evaluate on your task.</div>
 `},
 
-{ id: 'mixture-of-experts', group: 'Training & Adaptation', title: 'Mixture of Experts (MoE)',
+{ id: 'mixture-of-experts', group: 'LLM Training & Adaptation', title: 'Mixture of Experts (MoE)',
   tags: ['moe', 'mixture of experts', 'router', 'sparse', 'active parameters', 'mixtral', 'deepseek'],
   summary: 'Replace each FFN with many expert FFNs and route each token to a few of them: huge total capacity, small per-token compute.',
   related: ['llm-architecture', 'training-at-scale', 'llm-serving'],

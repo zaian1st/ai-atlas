@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Atlas: Interactive reference for APIs, ML, Deep Learning, LLMs, RAG &amp; MCP</title>
-<meta name="claude:search" content="An interactive, VisuAlgo-style reference site for AI engineering with 168 topics across APIs and system design, databases and vector search, machine learning, deep learning, LLMs, every type of RAG, MCP and AI agents. Readers browse a sidebar, search topics, and play with sliders, canvases and step-through protocol diagrams. Clean documentation-style layout with light and dark themes.">
-<meta name="description" content="A free, interactive, visual reference for AI engineering: APIs and system design, databases and vector stores, machine learning, deep learning, LLMs, every type of RAG, MCP and agents.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f8cff'/><circle cx='10' cy='11' r='3' fill='white'/><circle cx='22' cy='11' r='3' fill='white'/><circle cx='16' cy='22' r='3' fill='white'/><path d='M10 11L22 11L16 22Z' stroke='white' stroke-width='1.5' fill='none'/></svg>">
+<title>AI Atlas: Interactive AI engineering reference with milestones and a 100-question test</title>
+<meta name="claude:search" content="An interactive, gamified reference site for AI engineering with 168 topics in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and AI agents, ending in a shuffled 100-question test. Readers browse a sidebar, search topics, and play with sliders, canvases and step-through protocol diagrams. Clean documentation-style layout with light and dark themes.">
+<meta name="description" content="A free, interactive, gamified reference for AI engineering in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and agents, ending in a shuffled 100-question knowledge test.">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
 <header class="topbar">
   <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation">&#9776;</button>
-  <a href="#/" class="brand"><span class="logo">◆</span> AI&nbsp;Atlas</a>
+  <a href="#/" class="brand">AI&nbsp;Atlas</a>
   <div class="search-wrap">
     <input id="search" type="search" placeholder="Search 168 topics, try “hybrid alpha”, “MCP transport”, “random forest”…  ( / )" autocomplete="off">
     <div id="searchResults" class="search-results" hidden></div>
   </div>
+  <a id="xpPill" class="xp-pill" href="#/progress" title="Level, XP and badges"></a>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle light/dark">◐</button>
 </header>
 <div class="layout">
@@ -39,6 +40,8 @@
 <script src="content/07-mcp-agents.js"></script>
 <script src="content/sequences.js"></script>
 <script src="content/references.js"></script>
+<script src="content/quiz.js"></script>
+<script src="assets/game.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

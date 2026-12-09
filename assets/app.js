@@ -3,6 +3,7 @@
    rewrites, so path-based routing would 404 on refresh. */
 (function () {
   const A = window.ATLAS;
+  A.finalize();   // apply topic relocations and milestone ordering before anything renders
   const $ = (s, r = document) => r.querySelector(s);
   const main = $('#main'), sidebar = $('#sidebar');
   const secById = Object.fromEntries(A.sections.map(s => [s.id, s]));
@@ -27,11 +28,11 @@
   /* ---------- Sidebar ---------- */
   function buildSidebar() {
     sidebar.innerHTML = '';
-    A.sections.forEach(sec => {
+    A.sections.forEach((sec, n) => {
       const wrap = document.createElement('div');
       wrap.className = 'nav-sec'; wrap.dataset.sec = sec.id;
       const b = document.createElement('button');
-      b.innerHTML = `<span>${sec.icon}</span><span>${sec.title}</span><span class="caret">›</span>`;
+      b.innerHTML = `<span class="mnum" style="background:${sec.color}">${n + 1}</span><span>${sec.title}</span><span class="nprog" data-prog="${sec.id}"></span><span class="caret">›</span>`;
       b.onclick = () => wrap.classList.toggle('open');
       const items = document.createElement('div'); items.className = 'nav-items';
       let html = `<a href="#/s/${sec.id}">Overview</a>`, lastGroup = null;
@@ -41,6 +42,20 @@
       });
       items.innerHTML = html;
       wrap.append(b, items); sidebar.append(wrap);
+    });
+    const fin = document.createElement('a');
+    fin.className = 'nav-final'; fin.href = '#/quiz/final'; fin.innerHTML = '<span class="mnum" style="background:#2bb673">★</span> Final test: 100 questions';
+    const prog = document.createElement('a');
+    prog.className = 'nav-final'; prog.href = '#/progress'; prog.textContent = 'Badges & progress';
+    sidebar.append(fin, prog);
+    refreshSidebar();
+  }
+  /** Tick completed topics and update per-milestone counters (called whenever progress changes). */
+  function refreshSidebar() {
+    if (!A.game) return;
+    sidebar.querySelectorAll('a[data-id]').forEach(a => a.classList.toggle('done', A.game.isRead(a.dataset.id)));
+    sidebar.querySelectorAll('[data-prog]').forEach(el => {
+      const ts = topicsOf(el.dataset.prog); el.textContent = ts.filter(t => A.game.isRead(t.id)).length + '/' + ts.length;
     });
   }
 
@@ -101,11 +116,6 @@
   /* ---------- Renderers ---------- */
   function home() {
     const nViz = A.topics.filter(hasViz).length;
-    const cards = A.sections.map(s => `
-      <a class="card" href="#/s/${s.id}" style="border-top:4px solid ${s.color}">
-        <div class="ico">${s.icon}</div><h3>${s.title}</h3><p>${s.desc}</p>
-        <div class="count">${topicsOf(s.id).length} topics · ${topicsOf(s.id).filter(hasViz).length} interactive</div>
-      </a>`).join('');
     const vizTopics = A.topics.filter(hasViz).map(t => `<a class="pill viz" href="#/t/${t.id}">${t.title}</a>`).join('');
     main.innerHTML = `
       <section class="hero">
@@ -113,19 +123,19 @@
         <div class="stats">
           <div class="stat"><b>${A.topics.length}</b><span>topics</span></div>
           <div class="stat"><b>${nViz}</b><span>interactive visualizations</span></div>
-          <div class="stat"><b>${A.sections.length}</b><span>sections</span></div>
-          <div class="stat"><b>0</b><span>trackers, ads or sign-ups</span></div>
+          <div class="stat"><b>${A.sections.length}</b><span>milestones</span></div>
+          <div class="stat"><b>${(A.quiz || []).length}</b><span>quiz questions</span></div>
         </div>
       </section>
-      <div class="grid">${cards}</div>
-      <h2 class="home-h">▶ Interactive visualizations</h2>
+      ${A.game.roadmap()}
+      <h2 class="home-h">Interactive visualizations</h2>
       <div>${vizTopics}</div>
       <h2 class="home-h">Suggested learning paths</h2>
       <div class="grid">
         ${path('RAG engineer', ['embeddings', 'chunking', 'naive-rag', 'bm25', 'hybrid-search', 'rrf', 'reranking', 'advanced-rag', 'crag', 'self-rag', 'agentic-rag', 'rag-eval'])}
         ${path('Agent / MCP builder', ['function-calling', 'mcp-overview', 'mcp-architecture', 'mcp-primitives', 'mcp-transports', 'mcp-lifecycle', 'mcp-build-server', 'agent-patterns', 'react-agent', 'multi-agent'])}
         ${path('ML from scratch', ['ml-overview', 'linear-regression', 'gradient-descent', 'logistic-regression', 'decision-tree', 'random-forest', 'gradient-boosting', 'metrics', 'bias-variance'])}
-        ${path('Deep learning to LLMs', ['perceptron-mlp', 'backprop', 'activations', 'optimizers', 'cnn', 'rnn-lstm', 'attention', 'transformer', 'tokenization', 'decoding', 'rlhf-dpo'])}
+        ${path('Deep learning to Gen AI', ['perceptron-mlp', 'backprop', 'activations', 'optimizers', 'cnn', 'attention', 'transformer', 'diffusion', 'tokenization', 'decoding', 'rlhf-dpo'])}
       </div>
       ${footer()}`;
     markActive(null);
@@ -144,12 +154,12 @@
     let lastGroup = null, html = '';
     topicsOf(sid).forEach(t => {
       if (t.group !== lastGroup) { if (lastGroup !== null) html += '</div>'; html += `<h2 class="home-h">${t.group || 'Topics'}</h2><div class="grid">`; lastGroup = t.group; }
-      html += `<a class="card topic-card" href="#/t/${t.id}"><h3>${t.title}</h3><p>${t.summary || ''}</p>
+      html += `<a class="card topic-card ${A.game.isRead(t.id) ? 'done' : ''}" href="#/t/${t.id}"><h3>${A.game.isRead(t.id) ? '<span class="tick">✓</span> ' : ''}${t.title}</h3><p>${t.summary || ''}</p>
         <div style="margin-top:8px">${hasViz(t) ? '<span class="pill viz">● interactive</span>' : ''}${(t.tags || []).slice(0, 3).map(x => `<span class="pill">${x}</span>`).join('')}</div></a>`;
     });
     html += '</div>';
     main.innerHTML = `<div class="crumbs"><a href="#/">Home</a> › ${s.title}</div>
-      <section class="hero"><h1>${s.icon} ${s.title}</h1><p>${s.desc}</p></section>${html}${sectionRefs(sid)}${footer()}`;
+      <section class="hero"><h1>${s.title}</h1><p>${s.desc}</p>${A.game.sectionHeader(sid)}</section>${html}${sectionRefs(sid)}${footer()}`;
     markActive(null, sid);
   }
 
@@ -161,11 +171,12 @@
     main.innerHTML = `
       <article class="topic">
         <div class="crumbs"><a href="#/">Home</a> › <a href="#/s/${s.id}">${s.title}</a>${t.group ? ' › ' + t.group : ''}</div>
-        <h1>${t.title}</h1>
+        <h1>${A.game.isRead(t.id) ? '<span class="tick">✓</span> ' : ''}${t.title}</h1>
         ${t.summary ? `<p class="lede">${t.summary}</p>` : ''}
         <div class="toc-slot"></div>
         ${t.body || ''}
         ${refsFor(t.id)}
+        ${A.game.completionBox(t.id)}
         ${rel ? `<div class="related"><b>Related:</b> ${rel}</div>` : ''}
         <div class="pager">
           ${prev ? `<a href="#/t/${prev.id}"><small>← Previous</small>${prev.title}</a>` : '<span></span>'}
@@ -183,6 +194,7 @@
     }
     enhanceCode(main);
     mountViz(main);
+    A.game.bindTopic(id);
     markActive(id, t.section);
     document.title = t.title + ' | AI Atlas';
   }
@@ -244,9 +256,19 @@
     document.title = 'AI Atlas: Interactive AI engineering reference';
     if (kind === 't') topicPage(id);
     else if (kind === 's') sectionPage(id);
+    else if (kind === 'quiz') { A.game.quizPage(id || 'final'); markActive(null); document.title = 'Knowledge test | AI Atlas'; }
+    else if (kind === 'progress') { A.game.progressPage(); markActive(null); document.title = 'Progress | AI Atlas'; }
     else home();
     window.scrollTo(0, 0);
   }
+  // keep scroll position when re-rendering the same page after a progress change
+  const rerender = () => { const y = window.scrollY; route(); window.scrollTo(0, y); };
+  A.game.init({ main, topicsOf, hasViz, footer, refreshSidebar, rerender });
+  // A link to the page you are already on (e.g. "Final test" from its own results) should still reload that view
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#/"]');
+    if (a && !a.target && a.getAttribute('href') === location.hash) { e.preventDefault(); route(); }
+  });
   buildSidebar();
   window.addEventListener('hashchange', route);
   route();

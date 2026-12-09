@@ -1,6 +1,6 @@
 (function () {
 const { v, pc, tbl, code, flow } = ATLAS;
-ATLAS.add('db', [
+ATLAS.add('rag', [
 
 /* ====================== Fundamentals ====================== */
 { id: 'db-overview', group: 'Database Fundamentals', title: 'The database landscape: every type at a glance',
