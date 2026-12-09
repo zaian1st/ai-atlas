@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Atlas: Interactive AI engineering reference with milestones and a 100-question test</title>
-<meta name="claude:search" content="An interactive, gamified reference site for AI engineering with 168 topics in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and AI agents, ending in a shuffled 100-question test. Readers browse a sidebar, search topics, and play with sliders, canvases and step-through protocol diagrams. Clean documentation-style layout with light and dark themes.">
+<meta name="claude:search" content="An interactive, gamified reference site for AI engineering with 168 topics in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and AI agents, ending in a shuffled 100-question test. Readers browse a sidebar, search topics, and play with sliders, canvases and step-through protocol diagrams. Layered pastel gradient panels with floating game widgets: level and XP, a daily streak, a milestone route map with progress rings, badges, a combo meter in quizzes. Light and dark themes.">
 <meta name="description" content="A free, interactive, gamified reference for AI engineering in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and agents, ending in a shuffled 100-question knowledge test.">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -14,9 +17,10 @@
   <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation">&#9776;</button>
   <a href="#/" class="brand">AI&nbsp;Atlas</a>
   <div class="search-wrap">
-    <input id="search" type="search" placeholder="Search 168 topics, try “hybrid alpha”, “MCP transport”, “random forest”…  ( / )" autocomplete="off">
+    <input id="search" type="search" placeholder="Search 168 topics: hybrid alpha, MCP transport, random forest  ( / )" autocomplete="off">
     <div id="searchResults" class="search-results" hidden></div>
   </div>
+  <a id="streakPill" class="streak-pill cold" href="#/progress" title="Daily streak"></a>
   <a id="xpPill" class="xp-pill" href="#/progress" title="Level, XP and badges"></a>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle theme" title="Toggle light/dark">◐</button>
 </header>

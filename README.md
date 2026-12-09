@@ -11,13 +11,16 @@ A free, visual, hands-on reference in the spirit of VisuAlgo, organised as six m
 | 5. Databases, Retrieval & RAG | Relational to graph and time-series stores, search engines/BM25, vector DBs, ANN (HNSW, IVF, PQ), pgvector hybrid SQL, then every RAG type: naive, hybrid (alpha), RRF, reranking, ColBERT, HyDE, contextual retrieval, RAPTOR, CRAG, Self-RAG, Adaptive, agentic, GraphRAG, text-to-SQL, multimodal, vectorless, CAG, evaluation |
 | 6. MCP, Agents & Protocols | MCP host/client/server, primitives, transports, classic vs stateless (2026-07-28) message flow, auth, building servers, security; agent patterns, ReAct, planning, multi-agent, memory, context engineering, frameworks, A2A, agent evals |
 
-168 topics, 60+ interactive visualizations, 361 academic references, 100 quiz questions, zero dependencies, zero build step.
+168 topics, 60+ interactive visualizations, 361 academic references, 100 quiz questions, zero dependencies (two Google Fonts), zero build step.
 
 ## Gamification
 
 * **XP**: +10 for completing a topic (button at the end of each page), +5 for using its visualization, +2 per correct answer on your best attempt of each quiz.
 * **Levels**: Curious Beginner, Apprentice, Practitioner, Engineer, Architect, AI Atlas Master.
-* **Badges**: 20 badges for milestones, checkpoints, hands-on use and the final test.
+* **Badges**: 22 badges for milestones, checkpoints, streaks, hands-on use and the final test, shown in a trophy cabinet.
+* **Daily streak**: any topic, visualization or quiz answer lights up the day; a 28-day calendar on the progress page.
+* **Route map**: the home page shows the six milestones as a path of stops with progress rings, ending at the final-test trophy.
+* **Quiz feel**: a combo meter, per-question progress steps, confetti on a pass, a level-up celebration, and your best attempts listed after each recorded run.
 * **Checkpoint quiz** per milestone, and a **final test** of all 100 questions. Question order and answer options are reshuffled on every attempt; 70% passes.
 * Progress is stored in the browser (localStorage) only: no accounts, no tracking.
 

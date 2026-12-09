@@ -38,15 +38,15 @@
       let html = `<a href="#/s/${sec.id}">Overview</a>`, lastGroup = null;
       topicsOf(sec.id).forEach(t => {
         if (t.group && t.group !== lastGroup) { html += `<div class="nav-group">${t.group}</div>`; lastGroup = t.group; }
-        html += `<a href="#/t/${t.id}" data-id="${t.id}">${t.title}${hasViz(t) ? '<span class="vz" title="interactive">●</span>' : ''}</a>`;
+        html += `<a href="#/t/${t.id}" data-id="${t.id}">${t.title}${hasViz(t) ? '<span class="vz" title="Interactive visualization"></span>' : ''}</a>`;
       });
       items.innerHTML = html;
       wrap.append(b, items); sidebar.append(wrap);
     });
     const fin = document.createElement('a');
-    fin.className = 'nav-final'; fin.href = '#/quiz/final'; fin.innerHTML = '<span class="mnum" style="background:#2bb673">★</span> Final test: 100 questions';
+    fin.className = 'nav-final'; fin.href = '#/quiz/final'; fin.innerHTML = '<span class="mnum" style="background:var(--gold)">★</span> Final test: 100 questions';
     const prog = document.createElement('a');
-    prog.className = 'nav-final'; prog.href = '#/progress'; prog.textContent = 'Badges & progress';
+    prog.className = 'nav-final'; prog.href = '#/progress'; prog.textContent = 'Badges and progress';
     sidebar.append(fin, prog);
     refreshSidebar();
   }
@@ -115,29 +115,23 @@
 
   /* ---------- Renderers ---------- */
   function home() {
-    const nViz = A.topics.filter(hasViz).length;
-    const vizTopics = A.topics.filter(hasViz).map(t => `<a class="pill viz" href="#/t/${t.id}">${t.title}</a>`).join('');
+    const vizTopics = A.topics.filter(hasViz).map(t => `<a class="pill hasviz" href="#/t/${t.id}">${t.title}</a>`).join('');
+    // Home = player state first (hero widgets), then the route map, then why it is a game, then shortcuts
     main.innerHTML = `
-      <section class="hero">
-        <h1>The interactive <span>AI engineering</span> atlas</h1>
-        <div class="stats">
-          <div class="stat"><b>${A.topics.length}</b><span>topics</span></div>
-          <div class="stat"><b>${nViz}</b><span>interactive visualizations</span></div>
-          <div class="stat"><b>${A.sections.length}</b><span>milestones</span></div>
-          <div class="stat"><b>${(A.quiz || []).length}</b><span>quiz questions</span></div>
-        </div>
-      </section>
-      ${A.game.roadmap()}
-      <h2 class="home-h">Interactive visualizations</h2>
-      <div>${vizTopics}</div>
-      <h2 class="home-h">Suggested learning paths</h2>
-      <div class="grid">
+      ${A.game.hero()}
+      ${A.game.routeMap()}
+      ${A.game.bento()}
+      <div class="section-head"><div><h2>Learning paths</h2><p>Short cross-milestone routes for a specific role.</p></div></div>
+      <div class="grid paths">
         ${path('RAG engineer', ['embeddings', 'chunking', 'naive-rag', 'bm25', 'hybrid-search', 'rrf', 'reranking', 'advanced-rag', 'crag', 'self-rag', 'agentic-rag', 'rag-eval'])}
-        ${path('Agent / MCP builder', ['function-calling', 'mcp-overview', 'mcp-architecture', 'mcp-primitives', 'mcp-transports', 'mcp-lifecycle', 'mcp-build-server', 'agent-patterns', 'react-agent', 'multi-agent'])}
+        ${path('Agent and MCP builder', ['function-calling', 'mcp-overview', 'mcp-architecture', 'mcp-primitives', 'mcp-transports', 'mcp-lifecycle', 'mcp-build-server', 'agent-patterns', 'react-agent', 'multi-agent'])}
         ${path('ML from scratch', ['ml-overview', 'linear-regression', 'gradient-descent', 'logistic-regression', 'decision-tree', 'random-forest', 'gradient-boosting', 'metrics', 'bias-variance'])}
         ${path('Deep learning to Gen AI', ['perceptron-mlp', 'backprop', 'activations', 'optimizers', 'cnn', 'attention', 'transformer', 'diffusion', 'tokenization', 'decoding', 'rlhf-dpo'])}
       </div>
+      <div class="section-head"><div><h2>Play with a visualization</h2><p>Each one earns ${5} XP the first time you interact with it.</p></div></div>
+      <div class="pills">${vizTopics}</div>
       ${footer()}`;
+    A.game.afterHome();   // trail needs real node positions, so it is drawn after layout
     markActive(null);
   }
   function footer() {
@@ -145,8 +139,10 @@
     return `<footer class="site-footer">AI Atlas: an open, interactive AI engineering reference${s.author ? ` by <a href="${s.url}" target="_blank" rel="noopener">${s.author}</a>` : ''}${s.repo ? ` · <a href="${s.repo}" target="_blank" rel="noopener">GitHub</a>` : ''}. Content is educational; verify specifics (APIs, versions, prices) against official docs. Last updated ${A.updated || ''}.</footer>`;
   }
   function path(title, ids) {
-    const items = ids.filter(i => A.byId[i]).map((i, n) => `<div style="font-size:14px">${n + 1}. <a href="#/t/${i}">${A.byId[i].title}</a></div>`).join('');
-    return `<div class="card"><h3>${title}</h3>${items}</div>`;
+    const ok = ids.filter(i => A.byId[i]);
+    const done = ok.filter(i => A.game.isRead(i)).length;
+    const items = ok.map((i, n) => `<li class="${A.game.isRead(i) ? 'done' : ''}"><span>${A.game.isRead(i) ? '✓' : n + 1}</span><a href="#/t/${i}">${A.byId[i].title}</a></li>`).join('');
+    return `<div class="card path"><div class="w-row"><h3>${title}</h3><span class="chip ${done === ok.length ? 'good' : ''}">${done}/${ok.length}</span></div><ol>${items}</ol></div>`;
   }
 
   function sectionPage(sid) {
@@ -155,32 +151,28 @@
     topicsOf(sid).forEach(t => {
       if (t.group !== lastGroup) { if (lastGroup !== null) html += '</div>'; html += `<h2 class="home-h">${t.group || 'Topics'}</h2><div class="grid">`; lastGroup = t.group; }
       html += `<a class="card topic-card ${A.game.isRead(t.id) ? 'done' : ''}" href="#/t/${t.id}"><h3>${A.game.isRead(t.id) ? '<span class="tick">✓</span> ' : ''}${t.title}</h3><p>${t.summary || ''}</p>
-        <div style="margin-top:8px">${hasViz(t) ? '<span class="pill viz">● interactive</span>' : ''}${(t.tags || []).slice(0, 3).map(x => `<span class="pill">${x}</span>`).join('')}</div></a>`;
+        <div style="margin-top:10px">${hasViz(t) ? '<span class="pill hasviz">Interactive</span>' : ''}${(t.tags || []).slice(0, 3).map(x => `<span class="pill">${x}</span>`).join('')}</div></a>`;
     });
     html += '</div>';
-    main.innerHTML = `<div class="crumbs"><a href="#/">Home</a> › ${s.title}</div>
-      <section class="hero"><h1>${s.title}</h1><p>${s.desc}</p>${A.game.sectionHeader(sid)}</section>${html}${sectionRefs(sid)}${footer()}`;
+    main.innerHTML = `${A.game.sectionStage(sid)}${html}${sectionRefs(sid)}${footer()}`;
     markActive(null, sid);
   }
 
   function topicPage(id) {
     const t = A.byId[id]; if (!t) return notFound();
-    const s = secById[t.section];
     const list = A.topics, i = list.indexOf(t), prev = list[i - 1], next = list[i + 1];
     const rel = (t.related || []).filter(r => A.byId[r]).map(r => `<a class="pill" href="#/t/${r}">${A.byId[r].title}</a>`).join('');
     main.innerHTML = `
+      ${A.game.topicStage(t)}
       <article class="topic">
-        <div class="crumbs"><a href="#/">Home</a> › <a href="#/s/${s.id}">${s.title}</a>${t.group ? ' › ' + t.group : ''}</div>
-        <h1>${A.game.isRead(t.id) ? '<span class="tick">✓</span> ' : ''}${t.title}</h1>
-        ${t.summary ? `<p class="lede">${t.summary}</p>` : ''}
         <div class="toc-slot"></div>
         ${t.body || ''}
         ${refsFor(t.id)}
         ${A.game.completionBox(t.id)}
         ${rel ? `<div class="related"><b>Related:</b> ${rel}</div>` : ''}
         <div class="pager">
-          ${prev ? `<a href="#/t/${prev.id}"><small>← Previous</small>${prev.title}</a>` : '<span></span>'}
-          ${next ? `<a class="next" href="#/t/${next.id}"><small>Next →</small>${next.title}</a>` : '<span></span>'}
+          ${prev ? `<a href="#/t/${prev.id}"><small>Previous</small>${prev.title}</a>` : '<span></span>'}
+          ${next ? `<a class="next" href="#/t/${next.id}"><small>Next</small>${next.title}</a>` : '<span></span>'}
         </div>
         ${footer()}
       </article>`;
@@ -188,7 +180,7 @@
     const hs = [...main.querySelectorAll('article h2')];
     if (hs.length >= 3) {
       hs.forEach((h, n) => h.id = 'h-' + n);
-      main.querySelector('.toc-slot').innerHTML = '<div class="toc"><b>On this page</b><br>' +
+      main.querySelector('.toc-slot').innerHTML = '<div class="toc"><b>On this page</b>' +
         hs.map(h => `<a href="javascript:void(0)" data-h="${h.id}">${h.textContent}</a>`).join('') + '</div>';
       main.querySelectorAll('.toc a').forEach(a => a.onclick = () => document.getElementById(a.dataset.h).scrollIntoView({ behavior: 'smooth' }));
     }
@@ -221,7 +213,7 @@
     return keys.length ? `<h2 class="home-h">References for this section</h2><ol class="refs">${keys.map(refItem).join('')}</ol>` : '';
   }
 
-  function notFound() { main.innerHTML = '<h1>Not found</h1><p><a href="#/">Back home</a></p>'; }
+  function notFound() { main.innerHTML = '<h1>Page not found</h1><p>That topic does not exist. <a href="#/">Back to the route</a></p>'; }
 
   /* ---------- Code blocks: copy button + tiny comment/string highlighter ---------- */
   function enhanceCode(root) {
@@ -253,6 +245,8 @@
     const h = location.hash.replace(/^#\/?/, '');
     const [kind, id] = h.split('/');
     document.body.classList.remove('nav-open');
+    // reading pages keep the sidebar; game pages (home, quizzes, progress) use the full width
+    document.body.classList.toggle('wide', !(kind === 't' || kind === 's'));
     document.title = 'AI Atlas: Interactive AI engineering reference';
     if (kind === 't') topicPage(id);
     else if (kind === 's') sectionPage(id);
