@@ -8,6 +8,9 @@
   const XP = { read: 10, play: 5, correct: 2 };
   const LEVELS = [[0, 'Curious Beginner'], [100, 'Apprentice'], [300, 'Practitioner'], [700, 'Engineer'], [1200, 'Architect'], [2000, 'AI Atlas Master']];
   const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const FINAL_N = 100;                   // the final test draws this many questions at random from the whole bank
+  const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  const nWord = n => WORDS[n] || String(n);
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   let P = Object.assign({ read: {}, played: {}, quiz: {}, badges: {}, days: {}, attempts: {} }, load());
@@ -48,6 +51,8 @@
   const passed = key => !!P.quiz[key] && pctOf(key) >= PASS;
   const bestTxt = key => P.quiz[key] ? `Best ${P.quiz[key].best}/${P.quiz[key].total}` : 'Not taken yet';
   const secOf = id => A.sections.find(s => s.id === id);
+  const decks = () => (A.decks || []).map(d => ({ ...d, items: d.items.filter(([, id]) => A.byId[id]) }));
+  const deckDone = d => d.items.filter(([, id]) => P.read[id]).length;
   const tintStyle = s => { const t = s ? s.tint : A.finalTint; return `style="--g1:${t[0]};--g2:${t[1]};--g3:${t[2]};--mc:${s ? s.color : '#e2a11a'}"`; };
   const shortDate = (at, withTime) => new Date(at).toLocaleString(undefined, withTime ? { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric' });
 
@@ -68,8 +73,9 @@
       defs.push([`milestone-${s.id}`, `Milestone ${i + 1}`, `Complete every topic in ${s.title}`, secRead(s.id) >= ctx.topicsOf(s.id).length, `M${i + 1}`]);
       defs.push([`checkpoint-${s.id}`, `Checkpoint ${i + 1}`, `Score 70% or more on the ${s.title} checkpoint`, passed(s.id), `C${i + 1}`]);
     });
-    defs.push(['final-pass', 'Certified', 'Pass the 100-question final test', passed('final'), '70']);
-    defs.push(['final-perfect', 'Perfect score', 'Answer all 100 final questions correctly', pctOf('final') >= 1, '100']);
+    decks().forEach((d, i) => defs.push([`deck-${d.id}`, d.title, `Complete every concept in the "${d.title}" deck`, d.items.length > 0 && deckDone(d) === d.items.length, `D${i + 1}`]));
+    defs.push(['final-pass', 'Certified', `Pass the ${FINAL_N}-question final test`, passed('final'), '70']);
+    defs.push(['final-perfect', 'Perfect score', `Answer all ${FINAL_N} final questions correctly`, pctOf('final') >= 1, '100']);
     return defs.map(([id, name, desc, ok, mark]) => ({ id, name, desc, ok, mark: String(mark), at: P.badges[id] }));
   }
   /** Award new badges, celebrate level-ups, persist. Call after any progress change. */
@@ -177,7 +183,7 @@
     return `<section class="stage hero-stage" style="--g1:#d9dcff;--g2:#e5f4e0;--g3:#ffe4cc">
       <div class="hero-copy">
         <h1>Learn AI engineering <span class="soft">one milestone at a time.</span></h1>
-        <p>Six milestones from APIs to agents. Read a topic, play with its visualization, pass the checkpoint, and level up on your way to the 100-question final test.</p>
+        <p>${nWord(A.sections.length)} milestones from APIs to deployment. Read a topic, play with its visualization, pass the checkpoint, and level up on your way to the ${FINAL_N}-question final test.</p>
         <div class="cta">${next ? `<a class="btn lg" href="#/t/${next.id}">${read ? 'Continue learning' : 'Start the route'}</a>` : `<a class="btn lg gold" href="#/quiz/final">Take the final test</a>`}
           <a class="btn lg ghost" href="#/quiz/final">Test yourself now</a></div>
         <div class="hero-facts"><div><b>${total}</b>topics</div><div><b>${nViz}</b>visualizations</div><div><b>${(A.quiz || []).length}</b>quiz questions</div><div><b>${A.sections.length}</b>milestones</div></div>
@@ -217,12 +223,12 @@
     const fin = `<div class="stop final ${passed('final') ? 'complete' : ''} ${firstOpen < 0 ? 'current' : ''}" ${tintStyle(null)}>
       <div class="node" aria-hidden="true">${passed('final') ? '✓' : '★'}</div>
       <div class="stage stop-stage" ${tintStyle(null)}>
-        <div><div class="stop-kicker">Finish line</div><h3><a href="#/quiz/final">The 100-question final test</a></h3>
-          <p>Every question from every milestone, in a fresh random order each attempt, with the answer options shuffled too. Score 70% to become Certified.</p>
+        <div><div class="stop-kicker">Finish line</div><h3><a href="#/quiz/final">The ${FINAL_N}-question final test</a></h3>
+          <p>${FINAL_N} questions drawn at random from all ${A.quiz.length} in the bank, covering every milestone, with the answer options shuffled too. Score 70% to become Certified.</p>
           <div class="stop-actions"><a class="btn gold" href="#/quiz/final">Take the final test</a><span class="chip ${passed('final') ? 'good' : ''}">${bestTxt('final')}</span></div></div>
         <div class="widget ringw"><div class="trophy ${passed('final') ? '' : 'dim'}"><div class="cup"></div><div class="stem"></div><div class="base"></div></div></div>
       </div></div>`;
-    return `<div class="section-head"><div><h2>Your route</h2><p>Six milestones in the order they build on each other. Finish the topics and pass the checkpoint to clear a stop.</p></div>
+    return `<div class="section-head"><div><h2>Your route</h2><p>${nWord(A.sections.length)} milestones in the order they build on each other. Finish the topics and pass the checkpoint to clear a stop.</p></div>
       <a class="btn ghost" href="#/progress">Badges and progress</a></div>
       <div class="route" id="route"><svg class="trail" aria-hidden="true"></svg>${stops}${fin}</div>`;
   };
@@ -300,6 +306,34 @@
     ctx.main.querySelectorAll('.viz').forEach(v => ['pointerdown', 'input', 'change'].forEach(ev => v.addEventListener(ev, () => G.played(id), { once: true })));
   };
 
+  /* ---------------- Concept decks: checklists that tick as topics are completed ---------------- */
+  const deckTint = d => `style="--mc:${d.color}"`;
+  G.deckStrip = () => {
+    const ds = decks(); if (!ds.length) return '';
+    return `<div class="section-head"><div><h2>Concept decks</h2><p>Interview-style checklists. Every concept links to the page that explains it and ticks off when you complete that page.</p></div>
+      <a class="btn ghost" href="#/decks">Open all decks</a></div>
+      <div class="deck-strip">${ds.map(d => { const n = deckDone(d), t = d.items.length;
+        return `<a class="widget deck-mini ${n === t ? 'full' : ''}" href="#/decks/${d.id}" ${deckTint(d)}><b>${esc(d.title)}</b>
+          <span class="w-row"><span class="w-label">${n} of ${t}</span>${n === t ? '<span class="chip good">Complete</span>' : ''}</span>${bar(n / t, d.color)}</a>`; }).join('')}</div>`;
+  };
+  G.decksPage = () => {
+    const ds = decks(), all = ds.reduce((a, d) => a + d.items.length, 0), done = ds.reduce((a, d) => a + deckDone(d), 0);
+    ctx.main.innerHTML = `
+      <section class="stage page-stage" style="--g1:#fff0b3;--g2:#e6f4ff;--g3:#ffd9e6">
+        <div><div class="crumbs"><a href="#/">Route</a> › Concept decks</div><h1>Concept decks</h1>
+          <p class="lede">${ds.length} decks, ${all} concepts. Open a concept to read its page; mark the page complete and the concept ticks off here and in every deck that uses it. Finish a deck to earn its badge.</p></div>
+        <div class="widget ringw">${ring(all ? done / all : 0, `${done}`, `of ${all}`)}<span class="chip">${ds.filter(d => deckDone(d) === d.items.length).length} decks complete</span></div>
+      </section>
+      <div class="decks">${ds.map(d => { const n = deckDone(d), t = d.items.length;
+        return `<section class="widget deck" id="deck-${d.id}" ${deckTint(d)}>
+          <div class="deck-head"><h2>${esc(d.title)}</h2><span class="chip ${n === t ? 'good' : ''}">${n}/${t}</span></div>${bar(n / t, d.color)}
+          <ul>${d.items.map(([label, id]) => { const ok = !!P.read[id];
+            return `<li class="${ok ? 'done' : ''}"><a href="#/t/${id}"><span class="tk" aria-hidden="true">${ok ? '✓' : ''}</span><span>${esc(label)}</span>
+              ${label.toLowerCase() === A.byId[id].title.toLowerCase() ? '' : `<small>${esc(A.byId[id].title)}</small>`}</a></li>`; }).join('')}</ul>
+        </section>`; }).join('')}</div>
+      ${ctx.footer()}`;
+  };
+
   /* ---------------- #/progress: the trophy cabinet ---------------- */
   G.progressPage = () => {
     const xp = G.xp(), L = G.level(xp), defs = badgeDefs(), s = G.streak();
@@ -347,17 +381,17 @@
       <div class="crumbs" style="margin-bottom:12px"><a href="#/">Route</a> › ${isFinal ? 'Final test' : `<a href="#/s/${key}">Milestone ${mi}</a> › Checkpoint`}</div>
       <div class="quiz-card quiz-intro">
         <div><h1>${isFinal ? 'The final test' : `Checkpoint ${mi}: ${esc(sec.title)}`}</h1>
-          <ul class="rules"><li>${pool.length} questions${isFinal ? ' from all six milestones' : ''}, four options each</li>
-            <li>Question order and answer options are reshuffled every attempt</li>
+          <ul class="rules"><li>${isFinal ? `${Math.min(FINAL_N, pool.length)} questions drawn from all ${pool.length} in the bank, across all ${A.sections.length} milestones` : `${pool.length} questions`}, four options each</li>
+            <li>${isFinal ? 'A new random draw every attempt; question order and answer options are shuffled too' : 'Question order and answer options are reshuffled every attempt'}</li>
             <li>Score 70% to pass${isFinal ? ' and earn the Certified badge' : ' and clear this milestone'}</li>
             <li>${XP.correct} XP for each correct answer on your best attempt</li>
             <li>Keys 1 to 4 answer, Enter goes to the next question</li></ul>
-          <div class="stop-actions"><button class="btn lg ${isFinal ? 'gold' : ''}" id="qStart">${isFinal ? 'Start all 100 questions' : 'Start the checkpoint'}</button>
+          <div class="stop-actions"><button class="btn lg ${isFinal ? 'gold' : ''}" id="qStart">${isFinal ? `Start ${Math.min(FINAL_N, pool.length)} questions` : 'Start the checkpoint'}</button>
             ${isFinal ? '<button class="btn lg ghost" id="qQuick">Quick round: 20 questions</button>' : ''}</div></div>
         <div>${isFinal ? `<div class="trophy ${passed('final') ? '' : 'dim'}" style="margin-bottom:12px"><div class="cup"></div><div class="stem"></div><div class="base"></div></div>` : ring(pctOf(key), P.quiz[key] ? Math.round(pctOf(key) * 100) + '%' : '0%', 'best', sec.color)}
           ${tops.length ? `<div class="lb" style="margin-top:10px">${lbRows(tops)}</div>` : `<p class="w-label" style="text-align:center">No attempts yet</p>`}</div>
       </div></div></section>${ctx.footer()}`;
-    document.getElementById('qStart').onclick = () => run(key, shuffle(pool), true);
+    document.getElementById('qStart').onclick = () => run(key, isFinal ? shuffle(pool).slice(0, FINAL_N) : shuffle(pool), true);
     const qq = document.getElementById('qQuick');
     if (qq) qq.onclick = () => run(key, shuffle(pool).slice(0, 20), false);
   };
@@ -444,8 +478,8 @@
             <div class="rev-ok">Correct: ${esc(a.it.q.o[0])}</div>
             <small>${esc(a.it.q.e)} ${A.byId[a.it.q.t] ? `Revise: <a href="#/t/${a.it.q.t}">${esc(A.byId[a.it.q.t].title)}</a>` : ''}</small></div>`).join('')}</div>` : ''}
         </div></section>${ctx.footer()}`;
-      // practice rounds draw a fresh random sample; recorded attempts reshuffle the same full set
-      document.getElementById('qRetry').onclick = () => run(key, record ? shuffle(questions) : shuffle(quizFor(key)).slice(0, questions.length), record);
+      // the final test and practice rounds draw a fresh random sample; checkpoints reshuffle the same set
+      document.getElementById('qRetry').onclick = () => run(key, record && key !== 'final' ? shuffle(questions) : shuffle(quizFor(key)).slice(0, questions.length), record);
       window.scrollTo(0, 0);
       if (pct >= PASS) confetti(pct === 1 ? 260 : 160);
     }

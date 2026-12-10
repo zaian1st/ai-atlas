@@ -45,9 +45,11 @@
     });
     const fin = document.createElement('a');
     fin.className = 'nav-final'; fin.href = '#/quiz/final'; fin.innerHTML = '<span class="mnum" style="background:var(--gold)">★</span> Final test: 100 questions';
+    const decks = document.createElement('a');
+    decks.className = 'nav-final'; decks.href = '#/decks'; decks.textContent = 'Concept decks';
     const prog = document.createElement('a');
     prog.className = 'nav-final'; prog.href = '#/progress'; prog.textContent = 'Badges and progress';
-    sidebar.append(fin, prog);
+    sidebar.append(fin, decks, prog);
     refreshSidebar();
   }
   /** Tick completed topics and update per-milestone counters (called whenever progress changes). */
@@ -68,6 +70,7 @@
 
   /* ---------- Search (simple weighted substring scoring: no deps) ---------- */
   const sInput = $('#search'), sRes = $('#searchResults');
+  sInput.placeholder = `Search ${A.topics.length} topics: hybrid alpha, prompt injection, P95 latency  ( / )`;   // count stays right as topics are added
   let sel = -1;
   function searchTopics(q) {
     const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
@@ -120,6 +123,7 @@
     main.innerHTML = `
       ${A.game.hero()}
       ${A.game.routeMap()}
+      ${A.game.deckStrip()}
       ${A.game.bento()}
       <div class="section-head"><div><h2>Learning paths</h2><p>Short cross-milestone routes for a specific role.</p></div></div>
       <div class="grid paths">
@@ -127,6 +131,8 @@
         ${path('Agent and MCP builder', ['function-calling', 'mcp-overview', 'mcp-architecture', 'mcp-primitives', 'mcp-transports', 'mcp-lifecycle', 'mcp-build-server', 'agent-patterns', 'react-agent', 'multi-agent'])}
         ${path('ML from scratch', ['ml-overview', 'linear-regression', 'gradient-descent', 'logistic-regression', 'decision-tree', 'random-forest', 'gradient-boosting', 'metrics', 'bias-variance'])}
         ${path('Deep learning to Gen AI', ['perceptron-mlp', 'backprop', 'activations', 'optimizers', 'cnn', 'attention', 'transformer', 'diffusion', 'tokenization', 'decoding', 'rlhf-dpo'])}
+        ${path('Ship an LLM app to production', ['golden-datasets', 'llm-as-judge', 'eval-gates-ci', 'llm-tracing', 'prompt-caching', 'model-fallbacks', 'docker', 'github-actions', 'canary-releases', 'alerts-dashboards'])}
+        ${path('Secure an AI agent', ['owasp-llm-top10', 'prompt-injection', 'indirect-prompt-injection', 'least-privilege-tools', 'tool-sandboxing', 'agent-authorization', 'output-validation', 'audit-logging', 'red-teaming'])}
       </div>
       <div class="section-head"><div><h2>Play with a visualization</h2><p>Each one earns ${5} XP the first time you interact with it.</p></div></div>
       <div class="pills">${vizTopics}</div>
@@ -252,8 +258,11 @@
     else if (kind === 's') sectionPage(id);
     else if (kind === 'quiz') { A.game.quizPage(id || 'final'); markActive(null); document.title = 'Knowledge test | AI Atlas'; }
     else if (kind === 'progress') { A.game.progressPage(); markActive(null); document.title = 'Progress | AI Atlas'; }
+    else if (kind === 'decks') { A.game.decksPage(); markActive(null); document.title = 'Concept decks | AI Atlas'; }
     else home();
     window.scrollTo(0, 0);
+    // #/decks/<id> jumps to one deck after render
+    if (kind === 'decks' && id) { const d = document.getElementById('deck-' + id); if (d) d.scrollIntoView({ block: 'start' }); }
   }
   // keep scroll position when re-rendering the same page after a progress change
   const rerender = () => { const y = window.scrollY; route(); window.scrollTo(0, y); };

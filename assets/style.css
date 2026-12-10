@@ -461,3 +461,21 @@ th { background: var(--panel-2); font-weight: 600; font-size: 13.5px; }
 .pills { display: flex; flex-wrap: wrap; }
 .shelf .medal { margin: 0; }   /* auto margins would spread a wrapped row in flex */
 .pill.hasviz::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); display: inline-block; margin-right: 7px; vertical-align: 2px; }
+
+/* ===== Concept decks ===== */
+.deck-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.deck-mini { display: grid; gap: 8px; color: var(--text); text-decoration: none; border-top: 4px solid var(--mc); transition: transform .15s ease, box-shadow .15s ease; }
+.deck-mini:hover { transform: translateY(-2px); text-decoration: none; }
+.deck-mini b { font-family: var(--display); font-size: 16px; line-height: 1.25; }
+.decks { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+.deck { border-top: 5px solid var(--mc); padding: 20px 20px 14px; scroll-margin-top: 90px; }
+.deck-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.deck-head h2 { margin: 0; font-size: 20px; }
+.deck ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 2px; }
+.deck li a { display: grid; grid-template-columns: 22px 1fr; column-gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; color: var(--text); text-decoration: none; }
+.deck li a:hover { background: var(--panel-2); }
+.deck li a small { grid-column: 2; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.deck .tk { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); display: grid; place-items: center; font-size: 11px; font-weight: 700; grid-row: span 2; }
+.deck li.done .tk { background: var(--good); border-color: var(--good); color: #fff; }
+.deck li.done a > span:nth-child(2) { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .deck-mini { transition: none; } }

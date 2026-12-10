@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Atlas: Interactive AI engineering reference with milestones and a 100-question test</title>
-<meta name="claude:search" content="An interactive, gamified reference site for AI engineering with 168 topics in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and AI agents, ending in a shuffled 100-question test. Readers browse a sidebar, search topics, and play with sliders, canvases and step-through protocol diagrams. Layered pastel gradient panels with floating game widgets: level and XP, a daily streak, a milestone route map with progress rings, badges, a combo meter in quizzes. Light and dark themes.">
-<meta name="description" content="A free, interactive, gamified reference for AI engineering in six milestones: system design, machine learning, deep learning, Gen AI, databases and RAG, MCP and agents, ending in a shuffled 100-question knowledge test.">
+<title>AI Atlas: Interactive AI engineering reference with milestones, concept decks and a 100-question test</title>
+<meta name="claude:search" content="An interactive, gamified AI engineering reference: 258 topics in ten milestones (system design and backend, machine learning, deep learning, Gen AI, databases and RAG, MCP and agents, evals and observability, AI system design, AI security, deployment and LLMOps), ten concept decks, 60+ visualizations, a 172-question bank and a 100-question final test. Layered gradient design with XP, levels, streaks and badges.">
+<meta name="description" content="A free, interactive, gamified reference for AI engineering in ten milestones: system design and backend, machine learning, deep learning, Gen AI, RAG, MCP and agents, evals, AI system design, AI security and deployment. Concept decks, visualizations and a 100-question final test.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +17,7 @@
   <button class="icon-btn" id="menuBtn" aria-label="Toggle navigation">&#9776;</button>
   <a href="#/" class="brand">AI&nbsp;Atlas</a>
   <div class="search-wrap">
-    <input id="search" type="search" placeholder="Search 168 topics: hybrid alpha, MCP transport, random forest  ( / )" autocomplete="off">
+    <input id="search" type="search" placeholder="Search topics  ( / )" autocomplete="off">
     <div id="searchResults" class="search-results" hidden></div>
   </div>
   <a id="streakPill" class="streak-pill cold" href="#/progress" title="Daily streak"></a>
@@ -35,6 +35,7 @@
 <script src="assets/viz-dl.js"></script>
 <script src="assets/viz-llm.js"></script>
 <script src="assets/viz-rag.js"></script>
+<script src="assets/viz-ops.js"></script>
 <script src="content/01-general.js"></script>
 <script src="content/02-databases.js"></script>
 <script src="content/03-ml.js"></script>
@@ -42,9 +43,17 @@
 <script src="content/05-llm.js"></script>
 <script src="content/06-rag.js"></script>
 <script src="content/07-mcp-agents.js"></script>
+<script src="content/08-additions.js"></script>
+<script src="content/09-evals.js"></script>
+<script src="content/10-ai-system-design.js"></script>
+<script src="content/11-security.js"></script>
+<script src="content/12-deployment.js"></script>
 <script src="content/sequences.js"></script>
 <script src="content/references.js"></script>
+<script src="content/references-2.js"></script>
 <script src="content/quiz.js"></script>
+<script src="content/quiz-2.js"></script>
+<script src="content/decks.js"></script>
 <script src="assets/game.js"></script>
 <script src="assets/app.js"></script>
 </body>

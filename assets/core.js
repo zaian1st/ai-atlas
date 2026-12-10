@@ -9,8 +9,8 @@ window.ATLAS = {
   sections: [
     { id: 'general', title: 'General & System Design', color: '#4f8cff',
       tint: ['#cfe0ff', '#e7efff', '#dcd6ff'],
-      groups: ['APIs & Communication', 'System Design'],
-      desc: 'API styles (REST, GraphQL, gRPC, WebSocket, SSE, webhooks, events), serverless, auth, and the system-design building blocks every AI system sits on.' },
+      groups: ['APIs & Communication', 'Backend Essentials', 'System Design'],
+      desc: 'API styles (REST, GraphQL, gRPC, WebSocket, SSE, webhooks, events), backend essentials (HTTP, async, validation, jobs, retries, uploads), serverless, auth and the system-design building blocks every AI system sits on.' },
     { id: 'ml', title: 'Machine Learning', color: '#f5a623',
       tint: ['#ffdcb5', '#fff1d4', '#ffd2c8'],
       groups: ['Foundations', 'Supervised: Linear & Instance-based', 'Trees & Ensembles', 'Unsupervised Learning', 'Other Paradigms'],
@@ -30,7 +30,23 @@ window.ATLAS = {
     { id: 'mcp', title: 'MCP, Agents & Protocols', color: '#ff7a59',
       tint: ['#ffd5c6', '#fff0de', '#ffe5b0'],
       groups: ['Model Context Protocol', 'AI Agents'],
-      desc: 'Model Context Protocol (host/client/server, primitives, transports, auth, stateless 2026 spec), agent patterns, memory, multi-agent systems and A2A.' }
+      desc: 'Model Context Protocol (host/client/server, primitives, transports, auth, stateless 2026 spec), the agent loop, patterns, memory, skills, LangGraph, the OpenAI Agents SDK, multi-agent systems and A2A.' },
+    { id: 'evals', title: 'Evals & Observability', color: '#16a34a',
+      tint: ['#cdeed6', '#eaf7e6', '#d6e8ff'],
+      groups: ['Eval Foundations', 'Judges & Scoring', 'RAG & Agent Evals', 'Evals in Production', 'Observability'],
+      desc: 'Golden datasets, error analysis, LLM-as-a-judge, pairwise and rubric scoring, RAG and agent evals, eval gates in CI, A/B tests, feedback loops, tracing, Langfuse, OpenTelemetry and P95 latency.' },
+    { id: 'aisys', title: 'AI System Design', color: '#2563eb',
+      tint: ['#d4e2ff', '#eef3ff', '#e3dcff'],
+      groups: ['Architecture & Routing', 'Latency & Throughput', 'Inference Serving', 'Caching & Context', 'Cost & Capacity'],
+      desc: 'Production LLM architecture: routing and fallbacks, multi-tenancy, RAG vs fine-tuning, TTFT and throughput, vLLM, continuous batching, PagedAttention, speculative decoding, prompt caching, context management, budgets and cost.' },
+    { id: 'security', title: 'AI Security', color: '#dc2626',
+      tint: ['#ffd6d6', '#fff0ea', '#f1dcff'],
+      groups: ['Attacks on LLM Apps', 'Defences & Guardrails', 'Data Protection', 'Securing Agents & Tools'],
+      desc: 'OWASP Top 10 for LLMs, direct and indirect prompt injection, jailbreaks, poisoning, guardrails, output validation, PII redaction, moderation, red teaming, RAG access control, least privilege, sandboxing, secrets and audit logs.' },
+    { id: 'deploy', title: 'Deployment & LLMOps', color: '#0d9488',
+      tint: ['#c9efe8', '#e8f8f3', '#dde8ff'],
+      groups: ['Containers & Compute', 'CI/CD & Infrastructure', 'Release Strategies', 'Operations'],
+      desc: 'Docker, Compose, Kubernetes, GPU instances, Ollama, autoscaling, CI/CD and GitHub Actions, environment configs, infrastructure as code, feature flags, canaries, rollbacks, prompt and model versioning, health checks and alerts.' }
   ],
   // Topics that live in a different milestone than the file that defines them: id -> [section, group]
   // Gradient for the final test stop
@@ -38,7 +54,14 @@ window.ATLAS = {
   relocate: {
     autoencoders: ['llm', 'Generative Models'],
     gans: ['llm', 'Generative Models'],
-    diffusion: ['llm', 'Generative Models']
+    diffusion: ['llm', 'Generative Models'],
+    'llm-eval': ['evals', 'Eval Foundations'],
+    'rag-eval': ['evals', 'RAG & Agent Evals'],
+    'agent-eval': ['evals', 'RAG & Agent Evals'],
+    'llm-system-design': ['aisys', 'Architecture & Routing'],
+    'llm-serving': ['aisys', 'Inference Serving'],
+    'semantic-cache': ['aisys', 'Cost & Capacity'],
+    guardrails: ['security', 'Defences & Guardrails']
   },
   /** Apply relocations and order all topics by milestone, then by group order. Called once by the app. */
   finalize() {
@@ -48,9 +71,19 @@ window.ATLAS = {
       const inSec = this.topics.filter(t => t.section === s.id);
       const rank = t => { const i = (s.groups || []).indexOf(t.group); return i < 0 ? 99 : i; };
       // stable sort keeps file order inside each group
-      inSec.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).forEach(([t]) => ordered.push(t));
+      const sorted = inSec.map((t, i) => [t, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([t]) => t);
+      // `after: id` pins a topic right after another one in the same group (file order otherwise)
+      sorted.filter(t => t.after).forEach(t => {
+        const anchor = sorted.indexOf(this.byId[t.after]);
+        if (anchor < 0 || this.byId[t.after].group !== t.group) return;
+        sorted.splice(sorted.indexOf(t), 1);
+        sorted.splice(sorted.indexOf(this.byId[t.after]) + 1, 0, t);
+      });
+      ordered.push(...sorted);
     });
     this.topics = ordered;
+    // quiz questions belong to the milestone of the topic they revise (topics can move between milestones)
+    (this.quiz || []).forEach(q => { const t = this.byId[q.t]; if (t) q.s = t.section; });
   },
   updated: 'December 2026',
   topics: [],
